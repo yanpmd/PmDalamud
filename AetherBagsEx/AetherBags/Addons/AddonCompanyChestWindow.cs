@@ -172,37 +172,68 @@ public unsafe class AddonCompanyChestWindow : InventoryAddonBase
         }
     }
 
+    private static bool s_vanillaClosePending;
+
+    /// <summary>
+    /// True while a deferred close of the hidden vanilla chest is queued. The lifecycle
+    /// listener must not keep hiding it during that window, or it stays hidden but
+    /// logically open and blocks all input.
+    /// </summary>
+    internal static bool VanillaClosePending => s_vanillaClosePending;
+
+    protected override void OnHide(AtkUnitBase* addon)
+    {
+        base.OnHide(addon);
+
+        // Hide is reached from Esc / the close button well before Finalizer runs.
+        // Restore and close the vanilla chest here instead of waiting for finalize.
+        ScheduleVanillaClose(2);
+    }
+
     protected override void OnFinalize(AtkUnitBase* addon)
     {
         IsSetupComplete = false;
 
         _gilNode = null;
 
-        // Runs inside a reverse P/Invoke from the game's addon vtable: an exception
-        // here kills the process, and during a reload the config may already be gone.
-        try
-        {
-            if (System.Config?.General?.HideGameCompanyChest == true && Services.Framework is not null)
-            {
-                // Closing the vanilla addon from inside our own finalize re-enters the
-                // shared addon vtable hook and crashes the game, so defer it a few ticks.
-                Services.Framework.RunOnTick(CloseVanillaCompanyChest, delayTicks: 5);
-            }
-        }
-        catch (Exception ex)
-        {
-            Services.Logger.Error(ex, "[CompanyChest] Failed to schedule the vanilla addon close");
-        }
+        // Fallback for paths that skip Hide and go straight to finalize.
+        ScheduleVanillaClose(5);
 
         base.OnFinalize(addon);
     }
 
+    private static void ScheduleVanillaClose(int delayTicks)
+    {
+        if (s_vanillaClosePending) return;
+
+        try
+        {
+            if (System.Config?.General?.HideGameCompanyChest != true || Services.Framework is null)
+                return;
+
+            // Closing the vanilla addon from inside our own event callback re-enters
+            // the shared addon vtable hook, so always defer it by a few ticks.
+            s_vanillaClosePending = true;
+            Services.Framework.RunOnTick(CloseVanillaCompanyChest, delayTicks: delayTicks);
+        }
+        catch (Exception ex)
+        {
+            s_vanillaClosePending = false;
+            Services.Logger.Error(ex, "[CompanyChest] Failed to schedule the vanilla addon close");
+        }
+    }
+
     /// <summary>
     /// Restores and closes the hidden vanilla company chest. Runs on a later tick so
-    /// it never re-enters the addon finalize hook while ours is still running.
+    /// it never re-enters the addon vtable hook while ours is still being torn down.
     /// </summary>
     private static unsafe void CloseVanillaCompanyChest()
     {
+        s_vanillaClosePending = false;
+
+        // The player may have reopened our window before the deferred close ran.
+        if (System.AddonCompanyChestWindow.IsOpen) return;
+
         var unitManager = RaptureAtkUnitManager.Instance();
         if (unitManager == null) return;
 

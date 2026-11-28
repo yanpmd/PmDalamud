@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using AetherBags.Addons;
 using AetherBags.Configuration;
 using AetherBags.Inventory.Context;
 using AetherBags.Inventory.Scanning;
@@ -388,9 +389,12 @@ public class InventoryMonitor : IDisposable
 
         GeneralSettings config = System.Config.General;
         bool vanillaBypassActive = System.AetherBagsAPI?.API.IsVanillaInventoryBypassActive ?? false;
-        // Only hide the vanilla chest when our replacement window is actually going
-        // to be shown; otherwise the player ends up with neither window visible.
-        if (config.OpenCompanyChestWithGameInventory && config.HideGameCompanyChest && !vanillaBypassActive)
+        // Only hide the vanilla chest while our replacement window is open. Once it
+        // starts closing, a deferred restore+close has been queued; hiding again here
+        // would leave the vanilla addon invisible but logically open and block input.
+        if (config.OpenCompanyChestWithGameInventory && config.HideGameCompanyChest && !vanillaBypassActive
+            && System.AddonCompanyChestWindow.IsOpen
+            && !AddonCompanyChestWindow.VanillaClosePending)
         {
             var unitManager = RaptureAtkUnitManager.Instance();
             var chestAddon = unitManager != null ? unitManager->GetAddonByName("FreeCompanyChest") : null;

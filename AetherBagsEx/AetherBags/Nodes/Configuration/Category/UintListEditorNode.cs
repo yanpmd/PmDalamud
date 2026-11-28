@@ -109,8 +109,7 @@ public sealed class UintListEditorNode : VerticalListNode
         if (!_list.Contains(value))
         {
             _list.Add(value);
-            RefreshItems();
-            OnChanged?.Invoke();
+            RefreshItemsDeferred();
         }
     }
 
@@ -120,9 +119,19 @@ public sealed class UintListEditorNode : VerticalListNode
         if (!_list.Contains(value))
         {
             _list.Add(value);
+            RefreshItemsDeferred();
+        }
+    }
+
+    private void RefreshItemsDeferred()
+    {
+        // Click and picker callbacks run inside the game's event dispatch; rebuilding
+        // the rows there disposes component nodes that the current event still visits.
+        Services.Framework.RunOnTick(() =>
+        {
             RefreshItems();
             OnChanged?.Invoke();
-        }
+        }, delayTicks: 2);
     }
 
     private unsafe void RefreshItems()
@@ -159,11 +168,7 @@ public sealed class UintListEditorNode : VerticalListNode
     private void RemoveValue(uint value)
     {
         _list.Remove(value);
-        // Defer past the tick that handled the click so its hover/event state is fully unwound before disposal.
-        Services.Framework.RunOnTick(() => {
-            RefreshItems();
-            OnChanged?.Invoke();
-        }, delayTicks: 2);
+        RefreshItemsDeferred();
     }
 
     private void MoveValue(uint value, int delta)
@@ -174,10 +179,7 @@ public sealed class UintListEditorNode : VerticalListNode
         if (target < 0 || target >= _list.Count) return;
 
         (_list[index], _list[target]) = (_list[target], _list[index]);
-        Services.Framework.RunOnTick(() => {
-            RefreshItems();
-            OnChanged?.Invoke();
-        }, delayTicks: 2);
+        RefreshItemsDeferred();
     }
 }
 

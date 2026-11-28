@@ -1,3 +1,7 @@
+# 2.0.0.18
+- Fixed a crash while editing categories: selecting a category or changing list rules no longer rebuilds UI nodes inside the game's event dispatch.
+- Fixed the hidden vanilla free company chest staying open and blocking input after closing our replacement window.
+
 # 1.0.0.5
 - Added the ability to hide/show game categories in the Category Configuration.
 - Added the ability to hide/show external/built-in categories in the Category Configuration.

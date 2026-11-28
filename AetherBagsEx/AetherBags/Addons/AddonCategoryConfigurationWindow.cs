@@ -193,26 +193,36 @@ public class AddonCategoryConfigurationWindow : NativeAddon
     {
         if (_configNode is null) return;
 
-        _suppressSelectionListRefresh = true;
-        try
+        // SelectionChanged runs inside the game's click-event dispatch. Switching the
+        // editor here rebuilds its sections and disposes component nodes while that
+        // event is still being handled, so the game subsequently delivers the event
+        // to a component whose native data is already gone (C0000005 in
+        // AtkComponentBase::ReceiveEvent). Let the event unwind first.
+        Services.Framework.RunOnTick(() =>
         {
-            _configNode.IsVisible = newOption is not null;
+            if (_configNode is null) return;
 
-            if (_nothingSelectedTextNode is not null)
-                _nothingSelectedTextNode.IsVisible = newOption is null;
-
-            _configNode.ConfigurationOption = newOption;
-        }
-        finally
-        {
-            _suppressSelectionListRefresh = false;
-
-            if (_pendingSelectionListRefresh)
+            _suppressSelectionListRefresh = true;
+            try
             {
-                _pendingSelectionListRefresh = false;
-                RefreshSelectionList();
+                _configNode.IsVisible = newOption is not null;
+
+                if (_nothingSelectedTextNode is not null)
+                    _nothingSelectedTextNode.IsVisible = newOption is null;
+
+                _configNode.ConfigurationOption = newOption;
             }
-        }
+            finally
+            {
+                _suppressSelectionListRefresh = false;
+
+                if (_pendingSelectionListRefresh)
+                {
+                    _pendingSelectionListRefresh = false;
+                    RefreshSelectionList();
+                }
+            }
+        }, delayTicks: 2);
     }
 
     private void OnRemoveCategory(CategoryWrapper categoryWrapper)

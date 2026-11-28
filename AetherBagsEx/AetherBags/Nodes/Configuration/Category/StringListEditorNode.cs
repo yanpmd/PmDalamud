@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using KamiToolKit.Classes;
 using KamiToolKit.Nodes;
@@ -88,12 +89,22 @@ public sealed class StringListEditorNode : VerticalListNode
         {
             _list.Add(value);
             _addInput.String = "";
-            RefreshItems();
-            OnChanged?.Invoke();
+            RefreshItemsDeferred();
         }
     }
 
-    private void RefreshItems()
+    private void RefreshItemsDeferred()
+    {
+        // Input-complete and click callbacks run inside the game's event dispatch;
+        // disposing the row components there lets the current event reach a freed node.
+        Services.Framework.RunOnTick(() =>
+        {
+            RefreshItems();
+            OnChanged?.Invoke();
+        }, delayTicks: 2);
+    }
+
+    private unsafe void RefreshItems()
     {
         _itemsContainer.Clear();
 
@@ -109,6 +120,11 @@ public sealed class StringListEditorNode : VerticalListNode
 
         _itemsContainer.RecalculateLayout();
         RecalculateLayout();
+
+        // Drop disposed nodes from the addon's collision list to avoid use-after-free in input handling.
+        var addon = RaptureAtkUnitManager.Instance()->GetAddonByNode(this);
+        if (addon is not null)
+            addon->UpdateCollisionNodeList(false);
     }
 
     private StringListItemNode CreateItemNode(string value) => new(value)
@@ -120,8 +136,7 @@ public sealed class StringListEditorNode : VerticalListNode
     private void RemoveValue(string value)
     {
         _list.Remove(value);
-        RefreshItems();
-        OnChanged?.Invoke();
+        RefreshItemsDeferred();
     }
 }
 
