@@ -157,21 +157,32 @@ public class ModifyListNode<T, TU> : SimpleComponentNode where TU : ListItemNode
     private void OnSortOrderChanged(Enum sortingOption, bool reversed) {
         if (ItemComparer is null) return;
 
-        var listCopy = Options.ToList();
-        listCopy.Sort((left, right) => ItemComparer.Invoke(left, right, sortingOption) * (reversed ? -1 : 1));
-        listNode.OptionsList = listCopy;
-        UpdateButtonStates();
+        ApplyDisplayedOptions();
     }
 
     private void OnSearchUpdated(string searchString) {
         if (IsSearchMatch is null) return;
 
-        if (searchString.IsNullOrEmpty()) {
-            listNode.OptionsList = Options;
-        }
-        else {
-            listNode.OptionsList = Options.Where(item => IsSearchMatch(item, searchString)).ToList();
-        }
+        ApplyDisplayedOptions();
+    }
+
+    private List<T> BuildDisplayedOptions() {
+        IEnumerable<T> options = Options;
+
+        var search = searchWidget.SearchText;
+        if (!search.IsNullOrEmpty() && IsSearchMatch is not null)
+            options = options.Where(item => IsSearchMatch(item, search));
+
+        var result = options.ToList();
+        if (ItemComparer is not null)
+            result.Sort((left, right) => ItemComparer.Invoke(left, right, searchWidget.SortMode) * (searchWidget.IsReversed ? -1 : 1));
+
+        return result;
+    }
+
+    private void ApplyDisplayedOptions() {
+        listNode.OptionsList = BuildDisplayedOptions();
+        UpdateButtonStates();
     }
 
     private void OnListItemSelected(T? obj) {
@@ -183,21 +194,27 @@ public class ModifyListNode<T, TU> : SimpleComponentNode where TU : ListItemNode
 
     private void OnAddClicked() {
         AddNewEntry?.Invoke();
-        RefreshList();
+        RefreshListDeferred();
     }
 
     private void OnEditClicked() {
         if (SelectedOption is null) return;
 
         EditEntry?.Invoke(SelectedOption);
-        RefreshList();
+        RefreshListDeferred();
     }
 
     private void OnRemoveClicked() {
         if (SelectedOption is null) return;
 
         RemoveEntry?.Invoke(SelectedOption);
-        RefreshList();
+        RefreshListDeferred();
+    }
+
+    private void RefreshListDeferred() {
+        // These callbacks run inside the game's click-event dispatch. FullRebuild
+        // disposes component nodes, so let the current event unwind first.
+        Services.Framework.RunOnTick(RefreshList, delayTicks: 2);
     }
 
     private void UpdateButtonStates() {
@@ -211,8 +228,7 @@ public class ModifyListNode<T, TU> : SimpleComponentNode where TU : ListItemNode
     /// This resets scroll position, so don't spam it.
     /// </summary>
     public void RefreshList() {
-        OnSortOrderChanged(searchWidget.SortMode, searchWidget.IsReversed);
-        OnSearchUpdated(searchWidget.SearchText);
+        ApplyDisplayedOptions();
         listNode.FullRebuild();
     }
 }

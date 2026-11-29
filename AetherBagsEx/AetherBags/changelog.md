@@ -1,3 +1,7 @@
+# 2.0.0.19
+- Fixed a crash when editing a newly created category: rebuilding the category list after Add/Edit/Remove now waits until the game's click-event dispatch has unwound.
+- Newly created categories are now saved immediately and selected automatically.
+
 # 2.0.0.18
 - Fixed a crash while editing categories: selecting a category or changing list rules no longer rebuilds UI nodes inside the game's event dispatch.
 - Fixed the hidden vanilla free company chest staying open and blocking input after closing our replacement window.

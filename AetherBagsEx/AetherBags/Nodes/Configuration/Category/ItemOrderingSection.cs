@@ -38,7 +38,7 @@ public sealed class ItemOrderingSection(Func<UserCategoryDefinition> getCategory
         _customOrderEditor = new UintListEditorNode
         {
             Label = Localization.Get("ItemSort.CustomOrder"),
-            MaxValue = Services.DataManager.GetExcelSheet<Item>().LastOrDefault().RowId,
+            MaxValue = Services.DataManager.GetExcelSheet<Item>()?.LastOrDefault().RowId ?? uint.MaxValue,
             LabelResolver = CategoryDefinitionConfigurationNode.ResolveItemName,
             OnSearchButtonClicked = OpenItemPicker,
             OnChanged = () =>

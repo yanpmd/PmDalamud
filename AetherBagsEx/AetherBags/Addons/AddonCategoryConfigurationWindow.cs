@@ -149,8 +149,10 @@ public class AddonCategoryConfigurationWindow : NativeAddon
         var newWrapper = CategoryWrapper.ForUserOrOverride(newCategory);
         _categoryWrappers.Add(newWrapper);
 
+        Util.SaveConfig(System.Config);
         RefreshSelectionList();
         InventoryOrchestrator.RefreshAll(updateMaps: true);
+        OnOptionChanged(newWrapper);
     }
 
     private void OverrideGameCategory(uint gameCategoryId)
