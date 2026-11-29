@@ -129,6 +129,12 @@ public sealed class NativeChatWindow : NativeAddon, IChatWindow
     // that window is a use-after-free that no managed try/catch can catch.
     private bool isFinalized;
 
+    /// <summary>
+    ///     Whether the game has torn down this addon's native node tree (e.g. on logout). A
+    ///     finalized window can never be shown again and has to be recreated.
+    /// </summary>
+    public bool IsFinalized => isFinalized;
+
     public NativeChatWindow(Plugin plugin, int tabIndex = -1)
     {
         Plugin = plugin;

@@ -77,6 +77,9 @@ public class WindowManager(UmbraDelvClipRects delvClipRects) : IDisposable
     [OnDraw]
     private void OnDraw()
     {
+        // Only the ImGui surfaces (popups, drop-downs, plugin config windows) pick up
+        // the MD3 palette; Umbra's own window content is drawn by Una.Drawing nodes.
+        using var m3 = M3Theme.Push();
         bool hasFocusedWindow = false;
 
         lock (_instances) {

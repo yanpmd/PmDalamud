@@ -19,6 +19,7 @@ public class QoLBar : IDalamudPlugin
     public static Configuration Config { get; private set; }
 
     public PluginUI ui;
+    private M3Theme _m3Theme;
     private bool pluginReady = false;
 
     public static TextureDictionary TextureDictionary => Config.UseHRIcons ? textureDictionaryHR : textureDictionaryLR;
@@ -45,6 +46,7 @@ public class QoLBar : IDalamudPlugin
         DalamudApi.Framework.Update += Update;
 
         ui = new PluginUI();
+        _m3Theme = new M3Theme(pluginInterface, DalamudApi.PluginLog);
         DalamudApi.PluginInterface.UiBuilder.OpenConfigUi += ToggleConfig;
         DalamudApi.PluginInterface.UiBuilder.Draw += Draw;
         SetupFont();
@@ -184,6 +186,7 @@ public class QoLBar : IDalamudPlugin
 
         if (!pluginReady) return;
 
+        using var m3 = M3Theme.Push();
         Config.DrawUpdateWindow();
         ui.Draw();
     }
@@ -276,6 +279,7 @@ public class QoLBar : IDalamudPlugin
         DalamudApi.PluginInterface.UiBuilder.Draw -= Draw;
         DalamudApi.Dispose();
 
+        _m3Theme?.Dispose();
         ui.Dispose();
         Game.Dispose();
         CleanTextures(true);

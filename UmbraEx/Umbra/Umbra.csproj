@@ -9,12 +9,15 @@
     <PropertyGroup>
         <Authors>Una</Authors>
         <Company>Una-XIV</Company>
-        <Version>3.1.18.9</Version>
+        <Version>3.1.18.10</Version>
         <Description>Umbra UI</Description>
         <Copyright>(C)2025, by Una</Copyright>
         <PackageProjectUrl>https://github.com/una-xiv/umbra</PackageProjectUrl>
         <PackageLicenseExpression>AGPL-3.0-or-later</PackageLicenseExpression>
         <IsPackable>false</IsPackable>
+        <!-- Required by RebornMaterial (MD3 components) -->
+        <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+        <SupportedOSPlatformVersion>10.0.26100.0</SupportedOSPlatformVersion>
     </PropertyGroup>
 
     <ItemGroup>
@@ -37,10 +40,11 @@
         <ProjectReference Include="..\Umbra.Common\Umbra.Common.csproj" />
         <ProjectReference Include="..\Umbra.Game\Umbra.Game.csproj" />
         <ProjectReference Include="..\drawing\Una.Drawing\Una.Drawing.csproj" />
-        <ProjectReference Include="..\..\KamiToolKit\KamiToolKit.csproj" />
+        <PackageReference Include="PmDalamud.Ktk" Version="1.0.0" />
     </ItemGroup>
 
     <ItemGroup>
       <PackageReference Include="System.Reflection.MetadataLoadContext" Version="9.0.4" />
+      <PackageReference Include="RebornMaterial" Version="7.5.8.5" />
     </ItemGroup>
 </Project>

@@ -22,6 +22,9 @@ tags:
   - Chat
   - Replacement
 changelog:  |-
+  **1.41.6.4**
+  - Fixed the chat window not reappearing after logging out and back in without restarting the game
+
   **1.41.6**
   - Updated KamiToolKit: no longer dereferences native focus-list entries while disposing nodes, fixing random AccessViolation crashes (message trimming, tab edits, clicks)
 

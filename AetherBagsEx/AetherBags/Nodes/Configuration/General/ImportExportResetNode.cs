@@ -55,7 +55,7 @@ public sealed class ImportExportResetNode : HorizontalListNode
     {
         InventoryOrchestrator.CloseAll();
         ImportExportResetHelper.TryResetConfig();
-        System.AddonConfigurationWindow.Close();
+        System.SettingsWindow.IsOpen = false;
         InventoryOrchestrator.RefreshAll(updateMaps: true);
     }
 
@@ -65,7 +65,7 @@ public sealed class ImportExportResetNode : HorizontalListNode
 
         InventoryOrchestrator.CloseAll();
         ImportExportResetHelper.TryImportConfigFromClipboard();
-        System.AddonConfigurationWindow.Close();
+        System.SettingsWindow.IsOpen = false;
     }
 
     private static void ExportConfig() => ImportExportResetHelper.TryExportConfigToClipboard(System.Config);

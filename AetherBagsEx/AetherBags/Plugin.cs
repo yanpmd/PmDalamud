@@ -4,11 +4,13 @@ using AetherBags.Commands;
 using AetherBags.Configuration;
 using AetherBags.Helpers;
 using AetherBags.Hooks;
+using AetherBags.ImGuiUi;
 using AetherBags.Inventory.Context;
 using AetherBags.IPC;
 using AetherBags.IPC.AetherBagsAPI;
 using AetherBags.Monitoring;
 using AetherBags.Nodes.Style;
+using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
 using KamiToolKit;
 
@@ -20,6 +22,8 @@ public class Plugin : IDalamudPlugin
     private readonly InventoryHooks _inventoryHooks;
     private readonly GlobalKeybindHandler _globalKeybindHandler;
     private readonly InventoryMonitor inventoryMonitor;
+    private readonly WindowSystem _windowSystem;
+    private readonly M3UiService _m3Ui;
 
     public Plugin(IDalamudPluginInterface pluginInterface)
     {
@@ -78,23 +82,17 @@ public class Plugin : IDalamudPlugin
             CreateWindowNode = CreateBagWindowNode,
         };
 
-        System.AddonConfigurationWindow = new AddonConfigurationWindow
-        {
-            InternalName = "AetherBagsEx_Config",
-            Title = Localization.Get("Window.Config"),
-            Size = new Vector2(640, 512),
-            CreateWindowNode = CreateStyledWindowNode,
-        };
-
-        System.AddonChangelogWindow = new AddonChangelogWindow
-        {
-            InternalName = "AetherBagsEx_Changelog",
-            Title = Localization.Get("Window.Changelog"),
-            Size = new Vector2(640, 512),
-        };
+        _m3Ui = new M3UiService(pluginInterface);
 
         Services.PluginInterface.UiBuilder.OpenMainUi += System.AddonInventoryWindow.Toggle;
-        Services.PluginInterface.UiBuilder.OpenConfigUi += System.AddonConfigurationWindow.Toggle;
+
+        _windowSystem = new WindowSystem("AetherBagsEx");
+        var keybindCapture = new KeybindCaptureWindow(_windowSystem);
+        System.CategoryConfigWindow = new CategoryConfigWindow(_windowSystem);
+        System.SettingsWindow = new SettingsWindow(_windowSystem, keybindCapture);
+        System.ChangelogWindow = new ChangelogWindow(_windowSystem);
+        Services.PluginInterface.UiBuilder.OpenConfigUi += System.SettingsWindow.ToggleWindow;
+        Services.PluginInterface.UiBuilder.Draw += DrawUi;
 
         System.AetherBagsAPI = new AetherBagsIPCProvider();
 
@@ -113,6 +111,8 @@ public class Plugin : IDalamudPlugin
         inventoryMonitor = new InventoryMonitor();
     }
 
+    private void DrawUi() => _windowSystem.Draw();
+
     /// <summary>
     /// The window chrome is built while the addon is being allocated, so the
     /// current style is read lazily on every open instead of once at startup.
@@ -130,7 +130,8 @@ public class Plugin : IDalamudPlugin
         // Unsubscribe first: while the plugin is being reloaded, these handlers
         // would otherwise keep firing on addons that get disposed below.
         Services.PluginInterface.UiBuilder.OpenMainUi   -= System.AddonInventoryWindow.Toggle;
-        Services.PluginInterface.UiBuilder.OpenConfigUi -= System.AddonConfigurationWindow.Toggle;
+        Services.PluginInterface.UiBuilder.OpenConfigUi -= System.SettingsWindow.ToggleWindow;
+        Services.PluginInterface.UiBuilder.Draw         -= DrawUi;
         Services.ClientState.Login                     -= OnLogin;
         Services.ClientState.Logout                    -= OnLogout;
 
@@ -153,8 +154,10 @@ public class Plugin : IDalamudPlugin
         System.AddonRetainerWindow.Dispose();
         System.AddonArmouryWindow.Dispose();
         System.AddonCompanyChestWindow.Dispose();
-        System.AddonConfigurationWindow.Dispose();
-        System.AddonChangelogWindow.Dispose();
+        System.CategoryConfigWindow.Dispose();
+        System.SettingsWindow.Dispose();
+        System.ChangelogWindow.Dispose();
+        _m3Ui.Dispose();
 
         Util.SaveConfig(System.Config);
 
@@ -177,7 +180,6 @@ public class Plugin : IDalamudPlugin
         System.LootedItemsTracker.Enable();
 
         System.AddonInventoryWindow.DebugOpen();
-        System.AddonConfigurationWindow.DebugOpen();
     }
 
     private void OnLogout(int type, int code)
@@ -189,7 +191,8 @@ public class Plugin : IDalamudPlugin
         System.AddonRetainerWindow.Close();
         System.AddonArmouryWindow.Close();
         System.AddonCompanyChestWindow.Close();
-        System.AddonConfigurationWindow.Close();
-        System.AddonChangelogWindow.Close();
+        System.CategoryConfigWindow.Close();
+        System.SettingsWindow.IsOpen = false;
+        System.ChangelogWindow.IsOpen = false;
     }
 }

@@ -7,6 +7,7 @@ using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using KamiLib.Classes;
 using KamiLib.CommandManager;
 using KamiLib.Window;
+using Mappy.Classes;
 using Mappy.Controllers;
 using Mappy.Data;
 using Mappy.Windows;
@@ -15,6 +16,8 @@ namespace Mappy;
 
 public sealed class MappyExPlugin : IDalamudPlugin
 {
+    private readonly M3Theme _m3Theme;
+
     public MappyExPlugin(IDalamudPluginInterface pluginInterface)
     {
         pluginInterface.Create<Service>();
@@ -51,6 +54,9 @@ public sealed class MappyExPlugin : IDalamudPlugin
 
         System.CustomMarkerWindow = new CustomMarkerWindow();
         System.FavoriteEditorWindow = new FavoriteEditorWindow();
+
+        _m3Theme = new M3Theme(Service.PluginInterface);
+        WindowManager.DrawScopeFactory = M3Theme.Push;
 
         System.WindowManager = new WindowManager(Service.PluginInterface);
         System.WindowManager.AddWindow(System.ConfigWindow, WindowFlags.IsConfigWindow | WindowFlags.RequireLoggedIn);
@@ -151,6 +157,9 @@ public sealed class MappyExPlugin : IDalamudPlugin
     public void Dispose()
     {
         Service.Framework.Update -= OnFrameworkUpdate;
+
+        WindowManager.DrawScopeFactory = null;
+        _m3Theme?.Dispose();
 
         AethernetNavigator.Cancel();
 

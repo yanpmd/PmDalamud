@@ -63,6 +63,7 @@ public sealed class Plugin : IDalamudPlugin
     public static FileDialogManager FileDialogManager { get; private set; } = null!;
 
     public readonly WindowSystem WindowSystem = new(PluginName);
+    private readonly Ui.M3Theme _m3Theme;
     public SettingsWindow SettingsWindow { get; }
     public DbViewer DbViewer { get; }
     public SeStringDebugger SeStringDebugger { get; }
@@ -120,6 +121,8 @@ public sealed class Plugin : IDalamudPlugin
 
             LanguageChanged(Interface.UiLanguage);
             ImGuiUtil.Initialize(this);
+
+            _m3Theme = new Ui.M3Theme(Interface, Log);
 
             FileDialogManager = new FileDialogManager();
 
@@ -221,6 +224,7 @@ public sealed class Plugin : IDalamudPlugin
         NativeCallback.Safe(() => GameFunctions.GameFunctions.SetChatInteractable(true), "restoring chat interactability");
 
         WindowSystem.RemoveAllWindows();
+        _m3Theme?.Dispose();
         SettingsWindow?.Dispose();
         DbViewer?.Dispose();
         SeStringDebugger?.Dispose();
@@ -294,6 +298,7 @@ public sealed class Plugin : IDalamudPlugin
 
         using ((Config.FontsEnabled ? FontManager.RegularFont : FontManager.Axis)?.Push())
         {
+            using var m3 = Ui.M3Theme.Push();
             WindowSystem.Draw();
             ChatLog.InputHandler.PayloadHandler.Draw();
             Menu.Draw();

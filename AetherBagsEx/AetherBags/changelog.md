@@ -1,3 +1,10 @@
+# 2.0.0.20
+- The whole settings UI (General / Categories / Currency / Keybinds) and the category configuration window now use ImGui instead of KamiToolKit native nodes, eliminating the repeated crash when editing categories.
+- Settings use Material Design 3 styling: M3 shell, side navigation rail, themed switches/sliders/combos/buttons and an Appearance page (accent color, text/control/spacing/animation scales, compact layout, inline descriptions, icons-only sidebar).
+- Changelog and keybinding capture dialogs are now ImGui windows as well.
+- Fixed the Currency tab: tomestone IDs are no longer shown as negative numbers, currency names are resolved, and the quick-add buttons now save correctly.
+- KamiToolKit is now consumed as a local NuGet package instead of a source project reference.
+
 # 2.0.0.19
 - Fixed a crash when editing a newly created category: rebuilding the category list after Add/Edit/Remove now waits until the game's click-event dispatch has unwound.
 - Newly created categories are now saved immediately and selected automatically.

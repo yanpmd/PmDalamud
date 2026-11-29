@@ -1,7 +1,7 @@
 {
   "version": 1,
   "dependencies": {
-    "net10.0-windows7.0": {
+    "net10.0-windows10.0.26100": {
       "DalamudPackager": {
         "type": "Direct",
         "requested": "[15.0.0, )",
@@ -14,6 +14,18 @@
         "resolved": "1.2.39",
         "contentHash": "fcFN01tDTIQqDuTwr1jUQK/geofiwjG5DycJQOnC72i1SsLAk1ELe+apBOuZ11UMQG8YKFZG1FgvjZPbqHyatg=="
       },
+      "PmDalamud.Ktk": {
+        "type": "Direct",
+        "requested": "[1.0.0, )",
+        "resolved": "1.0.0",
+        "contentHash": "7RArLK8xNvJiGVcwnRrfhduupWmSOOloPfMJLPyKXZvhW1+cetFxiHRrhzZnsMPh5rRCaYDN8vRSqAtbHuXHNQ=="
+      },
+      "RebornMaterial": {
+        "type": "Direct",
+        "requested": "[7.5.8.5, )",
+        "resolved": "7.5.8.5",
+        "contentHash": "AhAWiZBolVCH27ebmcGCzYifddeyryN/AystNFtQXzCErRgPGBb6LNlz/p+OfOzPabom7CZvo0UPql3/5N6eaA=="
+      },
       "System.Reflection.MetadataLoadContext": {
         "type": "Direct",
         "requested": "[9.0.4, )",
@@ -25,22 +37,13 @@
         "resolved": "3.118.0-preview.1.2",
         "contentHash": "0ee/n3BGXKjwPGPr4/uOtoAsUWHUrqMnyyJrdxB5NCZ1VjuJA5u++CtY5W0zziBhzpmb8llws+Vgop1KNv9zsQ==",
         "dependencies": {
-          "SkiaSharp.NativeAssets.Win32": "3.118.0-preview.1.2",
-          "SkiaSharp.NativeAssets.macOS": "3.118.0-preview.1.2"
+          "SkiaSharp.NativeAssets.Win32": "3.118.0-preview.1.2"
         }
-      },
-      "SkiaSharp.NativeAssets.macOS": {
-        "type": "Transitive",
-        "resolved": "3.118.0-preview.1.2",
-        "contentHash": "08uDbkHlSe0NhMmVn9V+KenxiGWU79KONBE3nd+gPh6IwXMSQbWS/j5Di3Gg5vVKDxI8n+m3igBDqQy4ngW9IA=="
       },
       "SkiaSharp.NativeAssets.Win32": {
         "type": "Transitive",
         "resolved": "3.118.0-preview.1.2",
         "contentHash": "pjcuvrYCJ74gPdz+W327JcwJKyy5QVXOfVXxAKnih+n1d8b6A0m41LNqlOMhUzfbpl4TDnqB19KraMWZqiaVjg=="
-      },
-      "kamitoolkit": {
-        "type": "Project"
       },
       "umbra.common": {
         "type": "Project"

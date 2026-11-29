@@ -49,7 +49,7 @@ public class CommandHandler : IDisposable
 
             case "config":
             case "settings":
-                System.AddonConfigurationWindow.Toggle();
+                System.SettingsWindow.ToggleWindow();
                 break;
 
             case "show":
@@ -156,7 +156,7 @@ public class CommandHandler : IDisposable
                 break;
 
             case "changelog":
-                System.AddonChangelogWindow.Toggle();
+                System.ChangelogWindow.ToggleWindow();
                 break;
 
             case "test":

@@ -20,10 +20,20 @@ public sealed class NativeCommandHelp : NativeAddon
     private TextNode? textNode;
     private ResNode? background;
 
+    // The game destroys the node tree on logout; a finalized popup cannot be reused.
+    private bool isFinalized;
+
     public NativeCommandHelp(Plugin plugin) => Plugin = plugin;
+
+    /// <summary>
+    ///     Whether the game has destroyed this popup's native node tree (e.g. on logout).
+    /// </summary>
+    public bool IsFinalized => isFinalized;
 
     protected override unsafe void OnSetup(AtkUnitBase* addon, Span<AtkValue> atkValueSpan)
     {
+        isFinalized = false;
+
         // Hide the window chrome since this is a borderless tooltip-like popup.
         if (WindowNode is WindowNode windowNode)
         {
@@ -55,6 +65,7 @@ public sealed class NativeCommandHelp : NativeAddon
 
     protected override unsafe void OnFinalize(AtkUnitBase* addon)
     {
+        isFinalized = true;
         textNode = null;
         background = null;
 
@@ -63,7 +74,7 @@ public sealed class NativeCommandHelp : NativeAddon
 
     public unsafe void SetVisible(bool visible)
     {
-        if (InternalAddon is null || InternalAddon->IsVisible == visible)
+        if (isFinalized || InternalAddon is null || InternalAddon->IsVisible == visible)
             return;
 
         InternalAddon->IsVisible = visible;

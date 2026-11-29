@@ -65,7 +65,7 @@ public unsafe class AddonInventoryWindow : InventoryAddonBase
             Position = new Vector2(header.HeaderWidth - SettingsButtonOffset, header.HeaderY),
             Size = new Vector2(28f),
             Icon = CircleButtonIcon.GearCog,
-            OnClick = System.AddonConfigurationWindow.Toggle
+            OnClick = System.SettingsWindow.ToggleWindow
         };
         SettingsButtonNode.AttachNode(this);
 

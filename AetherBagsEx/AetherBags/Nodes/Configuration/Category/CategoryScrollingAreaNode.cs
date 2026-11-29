@@ -12,12 +12,8 @@ namespace AetherBags.Nodes.Configuration.Category;
 
 public sealed class CategoryScrollingAreaNode : ScrollingListNode
 {
-    private AddonCategoryConfigurationWindow? _categoryConfigurationAddon;
-
     public CategoryScrollingAreaNode()
     {
-        InitializeCategoryAddon();
-
         AddNode(new CategoryGeneralConfigurationNode
         {
             OnLayoutChanged = RefreshLayoutAfterChildChange,
@@ -35,7 +31,7 @@ public sealed class CategoryScrollingAreaNode : ScrollingListNode
         {
             Size = new Vector2(200, 28),
             String = Localization.Get("CategoryConfig.ConfigureCategories"),
-            OnClick = () => _categoryConfigurationAddon?.Toggle(),
+            OnClick = () => System.CategoryConfigWindow.ToggleWindow(),
         });
 
         categoryButtonRow.AddNode(new ImGuiIconButtonNode
@@ -68,9 +64,10 @@ public sealed class CategoryScrollingAreaNode : ScrollingListNode
 
         resetButton.OnClick = () =>
         {
-            CheckAndCloseCategoryAddon();
+            RefreshCategoryWindow();
 
             CategoryImportExport.ResetAllCategories(System.Config);
+            RefreshCategoryWindow();
             InventoryOrchestrator.RefreshAll(updateMaps: true);
             resetButton.Reset();
         };
@@ -88,42 +85,14 @@ public sealed class CategoryScrollingAreaNode : ScrollingListNode
 
     private void HandleBulkImport()
     {
-        CheckAndCloseCategoryAddon();
-
         if (!Services.KeyState[VirtualKey.SHIFT]) return;
         CategoryImportExport.ImportAllCategoriesFromClipboard(System.Config, true);
         InventoryOrchestrator.RefreshAll(updateMaps: true);
+        RefreshCategoryWindow();
     }
 
-    private void InitializeCategoryAddon() {
-        if (_categoryConfigurationAddon is not null) return;
-
-        _categoryConfigurationAddon = new AddonCategoryConfigurationWindow {
-            Size = new Vector2(700.0f, 500.0f),
-            InternalName = "AetherBagsEx_CategoryConfig",
-            Title = Localization.Get("CategoryConfig.WindowTitle"),
-        };
-    }
-
-    private void CheckAndCloseCategoryAddon()
+    private static void RefreshCategoryWindow()
     {
-        if (_categoryConfigurationAddon != null)
-        {
-            _categoryConfigurationAddon.Close();
-        }
-    }
-
-    protected override void Dispose(bool isNativeDestructor)
-    {
-        if (!isNativeDestructor)
-        {
-            if (_categoryConfigurationAddon != null)
-            {
-                _categoryConfigurationAddon.Dispose();
-                _categoryConfigurationAddon = null;
-            }
-        }
-
-        base.Dispose(isNativeDestructor);
+        System.CategoryConfigWindow.Refresh();
     }
 }

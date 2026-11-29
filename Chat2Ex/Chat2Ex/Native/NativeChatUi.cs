@@ -75,6 +75,7 @@ public sealed class NativeChatUi : IDisposable
 
         try
         {
+            RecreateFinalizedWindows();
             UpdateMainWindow();
             UpdatePopouts();
         }
@@ -94,6 +95,47 @@ public sealed class NativeChatUi : IDisposable
             {
                 // ignored
             }
+        }
+    }
+
+    /// <summary>
+    ///     The game tears down every native addon when the client logs out. A window whose node
+    ///     tree was destroyed can never be shown again -- SetVisible/UpdateContent turn into
+    ///     no-ops -- so drop those instances and let the normal update path recreate them once the
+    ///     client is logged back in.
+    /// </summary>
+    private void RecreateFinalizedWindows()
+    {
+        if (window is { IsFinalized: true })
+        {
+            var oldWindow = window;
+            window = null;
+            CloseWindow(oldWindow);
+        }
+
+        List<int>? stalePopouts = null;
+        foreach (var (index, popout) in popouts)
+        {
+            if (!popout.IsFinalized)
+                continue;
+
+            (stalePopouts ??= []).Add(index);
+        }
+
+        if (stalePopouts is not null)
+        {
+            foreach (var index in stalePopouts)
+            {
+                CloseWindow(popouts[index]);
+                popouts.Remove(index);
+            }
+        }
+
+        if (commandHelp is { IsFinalized: true })
+        {
+            var oldHelp = commandHelp;
+            commandHelp = null;
+            CloseWindow(oldHelp);
         }
     }
 

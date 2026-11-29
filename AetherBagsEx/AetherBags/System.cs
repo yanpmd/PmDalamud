@@ -1,5 +1,6 @@
 using AetherBags.Addons;
 using AetherBags.Configuration;
+using AetherBags.ImGuiUi;
 using AetherBags.Inventory;
 using AetherBags.IPC;
 using AetherBags.IPC.AetherBagsAPI;
@@ -16,6 +17,9 @@ public static class System
     public static AddonCompanyChestWindow AddonCompanyChestWindow { get; set; } = null!;
     public static AddonConfigurationWindow AddonConfigurationWindow { get; set; } = null!;
     public static AddonChangelogWindow AddonChangelogWindow { get; set; } = null!;
+    public static CategoryConfigWindow CategoryConfigWindow { get; set; } = null!;
+    public static SettingsWindow SettingsWindow { get; set; } = null!;
+    public static ChangelogWindow ChangelogWindow { get; set; } = null!;
     public static IPCService IPC { get; set; } = null!;
     public static AetherBagsIPCProvider? AetherBagsAPI { get; set; }
     public static SystemConfiguration Config { get; set; } = null!;

@@ -74,7 +74,7 @@ public unsafe class AddonCompanyChestWindow : InventoryAddonBase
             Size = new Vector2(28f),
             AddColor = _tintColor,
             Icon = CircleButtonIcon.GearCog,
-            OnClick = System.AddonConfigurationWindow.Toggle
+            OnClick = System.SettingsWindow.ToggleWindow
         };
         SettingsButtonNode.AttachNode(this);
 

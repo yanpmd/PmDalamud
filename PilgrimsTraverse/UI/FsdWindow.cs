@@ -11,7 +11,8 @@ internal sealed class FsdWindow : Window
     private readonly YAxisAdjustController _yAxis;
 
     public FsdWindow(FsdApplication application, YAxisAdjustController yAxis)
-        : base("你是坏孩子###PilgrimsTraverse")
+        : base("你是坏孩子###PilgrimsTraverse",
+            ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoCollapse)
     {
         _application = application ?? throw new ArgumentNullException(nameof(application));
         _yAxis = yAxis ?? throw new ArgumentNullException(nameof(yAxis));
@@ -19,6 +20,11 @@ internal sealed class FsdWindow : Window
 
     public override void Draw()
     {
+        ImGui.Dummy(new System.Numerics.Vector2(0, 4));
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + 10);
+        ImGui.TextUnformatted("你是坏孩子");
+        ImGui.Separator();
+
         if (!ImGui.BeginTabBar("##FsdHostTabs"))
             return;
 

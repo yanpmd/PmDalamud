@@ -27,6 +27,7 @@ public sealed class Plugin : IDalamudPlugin, IDisposable
     private readonly FsdApplication _application;
     private readonly YAxisAdjustController _yAxis;
     private readonly FsdWindow _window;
+    private readonly M3Theme _m3Theme;
     private bool _disposed;
 
     public string Name => ProductIdentity.DisplayName;
@@ -146,6 +147,8 @@ public sealed class Plugin : IDalamudPlugin, IDisposable
             _window = new FsdWindow(_application, _yAxis);
             _windows.AddWindow(_window);
 
+            _m3Theme = new M3Theme(pluginInterface, pluginLog);
+
             _commandManager.AddHandler(ProductIdentity.Command, new CommandInfo(OnCommand)
             {
                 HelpMessage = $"Open {ProductIdentity.DisplayName} Deep Dungeon FSD."
@@ -196,6 +199,7 @@ public sealed class Plugin : IDalamudPlugin, IDisposable
 
     private void Draw()
     {
+        using var m3 = M3Theme.Push();
         _windows.Draw();
         _yAxis.DrawOverlay();
     }
@@ -233,6 +237,7 @@ public sealed class Plugin : IDalamudPlugin, IDisposable
         _pluginInterface.UiBuilder.OpenConfigUi -= OpenWindow;
         _pluginInterface.UiBuilder.Draw -= Draw;
         _commandManager.RemoveHandler(ProductIdentity.Command);
+        _m3Theme?.Dispose();
         _windows.RemoveAllWindows();
         _yAxis.Dispose();
         _application.Dispose();

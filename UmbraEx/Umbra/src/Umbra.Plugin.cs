@@ -35,6 +35,7 @@ internal sealed class Plugin : IDalamudPlugin
     [PluginService] private IChatGui     ChatGui          { get; set; } = null!;
 
     private IDalamudPluginInterface PluginInterface { get; init; }
+    private Windows.M3Theme? _m3Theme;
 
     public Plugin(IDalamudPluginInterface plugin)
     {
@@ -50,6 +51,8 @@ internal sealed class Plugin : IDalamudPlugin
         // The synchronous initializer is used on purpose: awaiting the asynchronous one here would
         // deadlock, because plugin constructors do not run on the framework thread.
         KamiToolKitLibrary.Initialize(PluginInterface, "UmbraEx");
+
+        _m3Theme = new Windows.M3Theme(PluginInterface);
 
         ClientState.Login  += OnLogin;
         ClientState.Logout += OnLogout;
@@ -68,6 +71,7 @@ internal sealed class Plugin : IDalamudPlugin
 
         PluginInterface.UiBuilder.Draw -= UpdateDevBar;
 
+        _m3Theme?.Dispose();
         UmbraDrawing.Dispose();
 
         // KamiToolKit must be released on the main thread: it unhooks the native close callback and

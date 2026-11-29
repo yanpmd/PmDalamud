@@ -37,6 +37,16 @@ public class GeneralSettings
     public bool UseUnifiedExternalCategories { get; set; } = true;
     public string Language { get; set; } = "Auto";
     public StyleSettings Style { get; set; } = new();
+
+    // Material Design 3 (RebornMaterial) appearance settings.
+    public Vector4 M3AccentColor { get; set; } = new(0.357f, 0.655f, 0.718f, 1f);
+    public float M3TextScale { get; set; } = 1f;
+    public float M3ElementScale { get; set; } = 1f;
+    public float M3PaddingScale { get; set; } = 1f;
+    public float M3MotionScale { get; set; } = 1f;
+    public bool M3CompactLayout { get; set; } = false;
+    public bool M3InlineDescriptions { get; set; } = true;
+    public bool M3IconSidebar { get; set; } = false;
     public InventoryWindowSizingSettings InventoryWindowSizing { get; set; } = InventoryWindowSizingDefaults.Create(InventoryWindowSizingLimits.Inventory);
     public InventoryWindowSizingSettings SaddleBagWindowSizing { get; set; } = InventoryWindowSizingDefaults.Create(InventoryWindowSizingLimits.SaddleBag);
     public InventoryWindowSizingSettings RetainerWindowSizing { get; set; } = InventoryWindowSizingDefaults.Create(InventoryWindowSizingLimits.Retainer);
